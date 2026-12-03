@@ -41,7 +41,7 @@ export const settings = {
     /** The CRA dev server (`npm start`): https on 3003 (.env.example). */
     uiUrl: trimSlash(env.E2E_UI_URL || `${env.HTTPS === 'false' ? 'http' : 'https'}://localhost:${env.PORT || 3003}`),
     /** Where the room page lives on the dev server (`REACT_APP_BASE_HREF`). */
-    basePath: env.REACT_APP_BASE_HREF || '/av/video2-mysql',
+    basePath: env.REACT_APP_BASE_HREF || '/av/video2-rewrite',
     /** ehr, as the page reaches it in development (src/services/http/ehr.ts). */
     ehrUrl: trimSlash(env.E2E_EHR_URL || env.REACT_APP_EHR_URL || 'http://localhost:3000'),
     /** The local OSCAR that issues the JWT. */

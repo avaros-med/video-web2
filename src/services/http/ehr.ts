@@ -3,8 +3,8 @@
  * V6). A room ehr made is named `{clinic}_{provider}-{uuid}`, so the clinic comes from the
  * room's name, and its ehr is that clinic's subdomain of the page's own domain:
  *
- *   https://app.avaros.ca/av/video2-mysql/room/braamc_999998-…  →  https://braamc.avaros.ca
- *   https://test.avaros.ca/av/video2-mysql/room/braamc_999998-… →  https://braamc.test.avaros.ca
+ *   https://app.avaros.ca/av/video2-rewrite/room/braamc_999998-…  →  https://braamc.avaros.ca
+ *   https://test.avaros.ca/av/video2-rewrite/room/braamc_999998-… →  https://braamc.test.avaros.ca
  *   https://localhost:3003/…                                     →  http://localhost:3000
  *
  * REACT_APP_EHR_URL replaces the whole address in a development build (to point a local

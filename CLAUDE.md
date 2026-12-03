@@ -4,7 +4,7 @@ Guidance for Claude Code when working in this repository.
 
 ## What this is
 
-The video visit room page (video-web2): a React/TypeScript single-page app, forked from Twilio's video app, where a provider and a patient meet for a video visit. Branch `schedule-rewrite` is the build for **ehr** (the Rails service that replaced ark's schedule; ehr `docs/schedule-video.md`): it is served at `/av/video2-mysql/room/{room}` on test and in production, in place of the `schedule-mysql` build. `master` stays ark's page (`/av/video2/room/{room}`), which keeps serving the rooms ark made until those visits are over.
+The video visit room page (video-web2): a React/TypeScript single-page app, forked from Twilio's video app, where a provider and a patient meet for a video visit. Branch `schedule-rewrite` is the build for **ehr** (the Rails service that replaced ark's schedule; ehr `docs/schedule-video.md`): it is served at `/av/video2-rewrite/room/{room}` on test and in production, in place of the `schedule-mysql` build. `master` stays ark's page (`/av/video2/room/{room}`), which keeps serving the rooms ark made until those visits are over.
 
 - **The room's ehr comes from the room's name.** ehr names a room `{clinic}_{provider}-{uuid}`; the page calls `https://{clinic}.avaros.ca` in production, `https://{clinic}.test.avaros.ca` on test, `http://localhost:3000` locally (`src/services/http/ehr.ts`). A name with no clinic is not this page's.
 - **Anyone with the link joins**; a locked room also asks for its PIN, checked by the page only (`POST …/pin`).
@@ -15,7 +15,7 @@ The video visit room page (video-web2): a React/TypeScript single-page app, fork
 ## Commands
 
 ```bash
-npm start                # dev server: https://localhost:3003/av/video2-mysql/room/{room} (.env from .env.example)
+npm start                # dev server: https://localhost:3003/av/video2-rewrite/room/{room} (.env from .env.example)
 npm test                 # Jest (ts-jest, jest.config.js); do NOT use react-scripts test
 npm run lint             # ESLint on src
 npx tsc --noEmit -p .    # type-check src
@@ -48,7 +48,7 @@ The development build compiles for the same browsers as production (`browserslis
 
 For the provider's view locally, sign in to OSCAR (http://localhost:8080/oscar) and copy its `JWT` cookie to path `/` of `localhost` (OSCAR scopes it to `/oscar`), as for the schedule page.
 
-Test and production builds (`.env.production`, gitignored): `PUBLIC_URL=/av/static/video2-mysql`, `REACT_APP_BASE_HREF=/av/video2-mysql`, `REACT_APP_ROOM_TYPE=peer-to-peer`, `REACT_APP_DISABLE_TWILIO_CONVERSATIONS=true`, `REACT_APP_CHAT_DISABLED_BY_DEFAULT=false`, `REACT_APP_ENABLE_BACKGROUND_BLUR=true`. Nothing names ehr: the page works it out.
+Test and production builds (`.env.production`, gitignored): `PUBLIC_URL=/av/static/video2-rewrite`, `REACT_APP_BASE_HREF=/av/video2-rewrite`, `REACT_APP_ROOM_TYPE=peer-to-peer`, `REACT_APP_DISABLE_TWILIO_CONVERSATIONS=true`, `REACT_APP_CHAT_DISABLED_BY_DEFAULT=false`, `REACT_APP_ENABLE_BACKGROUND_BLUR=true`. Nothing names ehr: the page works it out.
 
 ## Testing
 
