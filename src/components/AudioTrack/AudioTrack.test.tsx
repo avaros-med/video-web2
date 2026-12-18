@@ -5,6 +5,7 @@ import { useAppState } from '../../state'
 
 const audioEl = document.createElement('audio')
 audioEl.setSinkId = jest.fn()
+audioEl.play = jest.fn(() => Promise.resolve())
 
 const mockTrack = {
     attach: jest.fn(() => audioEl),
@@ -25,6 +26,11 @@ describe('the AudioTrack component', () => {
         expect(mockTrack.detach).not.toHaveBeenCalled()
         expect(document.querySelector('audio')).toBe(audioEl)
         expect(audioEl.setSinkId).not.toHaveBeenCalledWith('mock-sink-id')
+    })
+
+    it('should start the audio element itself instead of relying on autoplay', () => {
+        render(<AudioTrack track={mockTrack} />)
+        expect(audioEl.play).toHaveBeenCalledTimes(1)
     })
 
     it('should remove the audio element from the DOM when the component unmounts', () => {
