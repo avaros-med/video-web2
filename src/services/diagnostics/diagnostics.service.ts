@@ -243,7 +243,7 @@ export class DiagnosticsService {
             )} | SDK warnings: ${count('sdk')} | Relay fallback: ${count(
                 'room',
                 'relay-fallback'
-            )}`,
+            )} | Audio play blocked: ${count('audio-out', 'playback-blocked')}`,
         ]
 
         const notable = this.events.filter(e =>

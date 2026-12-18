@@ -9,7 +9,10 @@ function Participant({ participant }: { participant: RemoteParticipant }) {
         | RemoteAudioTrack
         | undefined
 
-    if (audioTrack?.kind === 'audio') return <AudioTrack track={audioTrack} />
+    if (audioTrack?.kind === 'audio')
+        return (
+            <AudioTrack track={audioTrack} participantSid={participant.sid} />
+        )
 
     return null
 }
