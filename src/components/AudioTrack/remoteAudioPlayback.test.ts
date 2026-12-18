@@ -1,8 +1,11 @@
 import { diagnosticsService } from '../../services/diagnostics/diagnostics.service'
 import {
     getBlockedRemoteAudioCount,
+    isRemoteAudioBlocked,
     releaseRemoteAudio,
+    resumeBlockedRemoteAudio,
     startRemoteAudio,
+    subscribeToBlockedRemoteAudio,
 } from './remoteAudioPlayback'
 
 const flushPromises = () => new Promise(resolve => setTimeout(resolve, 0))
@@ -163,5 +166,43 @@ describe('remote audio playback', () => {
         expect(diagnosticsService.getSummary()).toContain(
             'Audio play blocked: 1'
         )
+    })
+
+    it('reports which participant is blocked and tells subscribers when that changes', async () => {
+        const play = jest
+            .fn()
+            .mockImplementationOnce(() => Promise.reject(notAllowed()))
+            .mockImplementation(() => Promise.resolve())
+        const listener = jest.fn()
+        const unsubscribe = subscribeToBlockedRemoteAudio(listener)
+
+        startRemoteAudio(track(createAudio(play)), 'PA-doctor')
+        await flushPromises()
+
+        expect(isRemoteAudioBlocked('PA-doctor')).toBe(true)
+        expect(isRemoteAudioBlocked('PA-someone-else')).toBe(false)
+        expect(listener).toHaveBeenCalledTimes(1)
+
+        resumeBlockedRemoteAudio()
+        await flushPromises()
+
+        expect(isRemoteAudioBlocked('PA-doctor')).toBe(false)
+        expect(listener).toHaveBeenCalledTimes(2)
+
+        unsubscribe()
+    })
+
+    it('tells subscribers when a blocked element is released', async () => {
+        const el = createAudio(jest.fn(() => Promise.reject(notAllowed())))
+        startRemoteAudio(el, 'PA-doctor')
+        await flushPromises()
+        const listener = jest.fn()
+        const unsubscribe = subscribeToBlockedRemoteAudio(listener)
+
+        releaseRemoteAudio(el)
+
+        expect(isRemoteAudioBlocked('PA-doctor')).toBe(false)
+        expect(listener).toHaveBeenCalledTimes(1)
+        unsubscribe()
     })
 })

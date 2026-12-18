@@ -24,15 +24,21 @@ const GESTURE_EVENTS = ['click', 'touchend', 'keydown'] as const
 
 type StartedBy = 'attach' | 'gesture'
 
+type BlockedListener = () => void
+
 const blockedElements = new Set<HTMLMediaElement>()
-const trackedElements = new WeakSet<HTMLMediaElement>()
+// Tracked elements and the participant SID each one belongs to ('' when unknown).
+const trackedElements = new WeakMap<HTMLMediaElement, string>()
+const blockedListeners = new Set<BlockedListener>()
 let isListeningForGesture = false
 
 function handleGesture() {
     Array.from(blockedElements).forEach(el => play(el, 'gesture'))
 }
 
+// Called whenever the set of blocked elements changes.
 function syncGestureListeners() {
+    blockedListeners.forEach(listener => listener())
     const shouldListen = blockedElements.size > 0
     if (shouldListen === isListeningForGesture) return
     isListeningForGesture = shouldListen
@@ -86,9 +92,13 @@ function play(el: HTMLMediaElement, startedBy: StartedBy) {
 
 /**
  * Starts a remote audio element that has just been attached and added to the page.
+ * `participantSid` lets that participant's tile show a prompt if the start is refused.
  */
-export function startRemoteAudio(el: HTMLMediaElement): void {
-    trackedElements.add(el)
+export function startRemoteAudio(
+    el: HTMLMediaElement,
+    participantSid = ''
+): void {
+    trackedElements.set(el, participantSid)
     play(el, 'attach')
 }
 
@@ -104,4 +114,29 @@ export function releaseRemoteAudio(el: HTMLMediaElement): void {
 /** Number of remote audio elements currently waiting for a tap to start. */
 export function getBlockedRemoteAudioCount(): number {
     return blockedElements.size
+}
+
+/** True while this participant's audio is waiting for a tap to start. */
+export function isRemoteAudioBlocked(participantSid: string): boolean {
+    return Array.from(blockedElements).some(
+        el => trackedElements.get(el) === participantSid
+    )
+}
+
+/** Calls `listener` whenever an element becomes blocked or stops being blocked. */
+export function subscribeToBlockedRemoteAudio(
+    listener: BlockedListener
+): () => void {
+    blockedListeners.add(listener)
+    return () => {
+        blockedListeners.delete(listener)
+    }
+}
+
+/**
+ * Retries every blocked element. Only useful from inside a tap, click or key
+ * handler, where the browser allows playback to start.
+ */
+export function resumeBlockedRemoteAudio(): void {
+    handleGesture()
 }

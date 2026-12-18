@@ -5,9 +5,11 @@ import { releaseRemoteAudio, startRemoteAudio } from './remoteAudioPlayback'
 
 interface AudioTrackProps {
     track: IAudioTrack
+    /** The participant the track belongs to, so their tile can prompt for a tap. */
+    participantSid?: string
 }
 
-export default function AudioTrack({ track }: AudioTrackProps) {
+export default function AudioTrack({ track, participantSid }: AudioTrackProps) {
     const { activeSinkId } = useAppState()
     const audioEl = useRef<HTMLAudioElement>()
 
@@ -16,7 +18,7 @@ export default function AudioTrack({ track }: AudioTrackProps) {
         audioEl.current.setAttribute('data-cy-audio-track-name', track.name)
         document.body.appendChild(audioEl.current)
         // Autoplay alone does not start this element on iOS 27.0 to 27.2.
-        startRemoteAudio(audioEl.current)
+        startRemoteAudio(audioEl.current, participantSid)
         return () =>
             track.detach().forEach(el => {
                 releaseRemoteAudio(el)
@@ -26,7 +28,7 @@ export default function AudioTrack({ track }: AudioTrackProps) {
                 // See: https://github.com/twilio/twilio-video.js/issues/1528
                 el.srcObject = null
             })
-    }, [track])
+    }, [track, participantSid])
 
     useEffect(() => {
         audioEl.current?.setSinkId?.(activeSinkId)
