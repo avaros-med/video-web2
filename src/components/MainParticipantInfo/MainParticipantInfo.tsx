@@ -25,6 +25,7 @@ import useVideoContext from '../../hooks/useVideoContext/useVideoContext'
 import useTileAudioAlert from '../../hooks/useTileAudioAlert/useTileAudioAlert'
 import useIsTrackMuted from '../../hooks/useIsTrackMuted/useIsTrackMuted'
 import MutedBadge from '../MutedBadge/MutedBadge'
+import TapForSoundOverlay from '../TapForSoundOverlay/TapForSoundOverlay'
 import { TONE_COLORS } from '../MediaAlertCallout/MediaAlertCallout'
 
 const useStyles = makeStyles((theme: Theme) => ({
@@ -249,6 +250,7 @@ export default function MainParticipantInfo({
                 </div>
             )}
             {children}
+            {!isLocal && <TapForSoundOverlay participant={participant} />}
         </div>
     )
 }

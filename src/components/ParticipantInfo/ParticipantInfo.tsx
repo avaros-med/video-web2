@@ -28,6 +28,7 @@ import useTileAudioAlert from '../../hooks/useTileAudioAlert/useTileAudioAlert'
 import { TONE_COLORS } from '../MediaAlertCallout/MediaAlertCallout'
 import useIsTrackMuted from '../../hooks/useIsTrackMuted/useIsTrackMuted'
 import MutedBadge from '../MutedBadge/MutedBadge'
+import TapForSoundOverlay from '../TapForSoundOverlay/TapForSoundOverlay'
 
 const borderWidth = 2
 
@@ -322,6 +323,12 @@ export default function ParticipantInfo({
                 )}
                 {children}
             </div>
+            {!isLocalParticipant && (
+                <TapForSoundOverlay
+                    participant={participant}
+                    compact={!isGalleryViewActive}
+                />
+            )}
         </div>
     )
 }
